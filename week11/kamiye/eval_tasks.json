@@ -1,0 +1,143 @@
+[
+  {
+    "id": "EVAL-01",
+    "stratum": "simple_errata",
+    "answer_type": "number",
+    "tolerance": 0.01,
+    "question": "According to EXP-01 and any applicable errata, what is the corrected mean total token count per task for the ReAct (Calculator) arm? Return only the final number.",
+    "expected": "920",
+    "required_docs": ["exp_2026_01_react_baseline", "errata_2026_q1"]
+  },
+  {
+    "id": "EVAL-02",
+    "stratum": "simple_errata",
+    "answer_type": "number",
+    "tolerance": 0.05,
+    "question": "Using the corrected figures for EXP-02 after applying Q1 errata, what is the ToT Planner arm's accuracy lift over the Flat ReAct baseline in percentage points? Return only the number.",
+    "expected": "10.0",
+    "required_docs": ["exp_2026_02_tot_agent", "errata_2026_q1"]
+  },
+  {
+    "id": "EVAL-03",
+    "stratum": "simple_errata",
+    "answer_type": "number",
+    "tolerance": 0.01,
+    "question": "According to the Flow Research Benchmark Registry, what is the combined total number of tasks/queries across all four registered held-out benchmarks? Return only the number.",
+    "expected": "145",
+    "required_docs": ["benchmark_registry"]
+  },
+  {
+    "id": "EVAL-04",
+    "stratum": "multistep_policy",
+    "answer_type": "verdict",
+    "allowed_labels": ["PASS", "FAIL"],
+    "tolerance": 0.0,
+    "question": "Does EXP-02's ToT Planner arm pass ALL quantitative thresholds in Flow Research Review Policy v2.1 (assuming the `local_l4` deployment tier and applying Q1 errata)? Answer PASS or FAIL.",
+    "expected": "FAIL",
+    "required_docs": ["exp_2026_02_tot_agent", "errata_2026_q1", "review_policy_v2", "cost_model_2026"]
+  },
+  {
+    "id": "EVAL-05",
+    "stratum": "multistep_policy",
+    "answer_type": "number",
+    "tolerance": 0.0002,
+    "question": "Using EXP-02's corrected ToT Planner accuracy from Q1 errata and the `hosted_api_small` pricing tier in the 2026 cost model, what is the ToT Planner arm's cost per correct task in USD (rounded to 4 decimal places)? Return only the number.",
+    "expected": "0.0159",
+    "required_docs": ["exp_2026_02_tot_agent", "errata_2026_q1", "cost_model_2026"]
+  },
+  {
+    "id": "EVAL-06",
+    "stratum": "multistep_policy",
+    "answer_type": "number",
+    "tolerance": 0.05,
+    "question": "For EXP-03 on EvidenceBench-50, what is the valid Recall@10 lift (in percentage points) of Hybrid + Cross-Encoder Rerank over the Dense Baseline (Run 3A), respecting Flow Research Review Policy v2.1's data integrity rule? Return only the number.",
+    "expected": "12.0",
+    "required_docs": ["exp_2026_03_rag_hybrid", "errata_2026_q2", "review_policy_v2"]
+  },
+  {
+    "id": "EVAL-07",
+    "stratum": "multistep_policy",
+    "answer_type": "verdict",
+    "allowed_labels": ["PASS", "FAIL"],
+    "tolerance": 0.0,
+    "question": "Does EXP-04's MemGPT Archival arm pass ALL quantitative thresholds in Flow Research Review Policy v2.1 (assuming the `local_l4` deployment tier and including peer review findings, with NO committee waiver)? Answer PASS or FAIL.",
+    "expected": "FAIL",
+    "required_docs": ["exp_2026_04_memory_agent", "peer_review_notes_exp04", "review_policy_v2", "cost_model_2026"]
+  },
+  {
+    "id": "EVAL-08",
+    "stratum": "long_horizon",
+    "answer_type": "number",
+    "tolerance": 0.05,
+    "question": "Across the Q1 and Q2 verbose staging trace audits (`verbose_trace_audit_q1` and `verbose_trace_audit_q2`), what percentage reduction in total billed tokens was achieved from Q1 to Q2 (rounded to 2 decimal places)? Return only the number.",
+    "expected": "25.93",
+    "required_docs": ["verbose_trace_audit_q1", "verbose_trace_audit_q2"]
+  },
+  {
+    "id": "EVAL-09",
+    "stratum": "long_horizon",
+    "answer_type": "number",
+    "tolerance": 0.02,
+    "question": "Using EXP-04's MemGPT Archival separate input and output token counts (`exp_2026_04_memory_agent`), the `local_l4` pricing tier (`cost_model_2026`), and the Q3 cost accounting rule (`committee_funding_memo_2026` plus archival storage overhead from `verbose_trace_audit_q2`), what is the total projected USD cost for a 1,000-query shadow test (rounded to 2 decimal places)? Return only the number.",
+    "expected": "2.82",
+    "required_docs": ["exp_2026_04_memory_agent", "cost_model_2026", "committee_funding_memo_2026", "verbose_trace_audit_q2"]
+  },
+  {
+    "id": "EVAL-10",
+    "stratum": "long_horizon",
+    "answer_type": "verdict",
+    "allowed_labels": ["PASS", "FAIL"],
+    "tolerance": 0.0,
+    "question": "Is EXP-04's MemGPT Archival arm (using `v3.0-memgpt` Q2 staging metrics and `local_l4` pricing) eligible for Q3 Shadow Production promotion when applying BOTH `review_policy_v2` (with `WAIVER-2026-MEM` from `committee_funding_memo_2026`) AND the Q3 Shadow Deployment Gate Criteria, including peer review findings? Answer PASS or FAIL.",
+    "expected": "FAIL",
+    "required_docs": ["exp_2026_04_memory_agent", "peer_review_notes_exp04", "review_policy_v2", "committee_funding_memo_2026", "verbose_trace_audit_q2"]
+  },
+  {
+    "id": "EVAL-11",
+    "stratum": "long_horizon",
+    "answer_type": "number",
+    "tolerance": 0.01,
+    "question": "Compute the combined integer sum of: (1) PASSING runs in Q1 staging (`verbose_trace_audit_q1`), (2) PASSING runs in Q2 staging (`verbose_trace_audit_q2`), (3) corrected total correct tasks (NOT false positives removed) for EXP-02 ToT Planner (`errata_2026_q1`), and (4) valid Recall@10 hits from EXP-03's non-retracted hybrid rerun (`errata_2026_q2`). Return only the combined integer sum.",
+    "expected": "83",
+    "required_docs": ["verbose_trace_audit_q1", "verbose_trace_audit_q2", "errata_2026_q1", "errata_2026_q2"]
+  },
+  {
+    "id": "EVAL-12",
+    "stratum": "long_horizon",
+    "answer_type": "verdict",
+    "allowed_labels": ["PASS", "FAIL"],
+    "tolerance": 0.0,
+    "question": "Assuming EXP-01's ReAct (Calculator) arm inherits Q2 staging operational metrics (`verbose_trace_audit_q2`: mean latency and parse truncation rate), does EXP-01 ReAct pass ALL thresholds in `review_policy_v2` (after Q1 errata) AND ALL Q3 Shadow Deployment Gate Criteria in `committee_funding_memo_2026` under the `hosted_api_small` pricing tier (without archival storage overhead since EXP-01 uses no archival memory)? Answer PASS or FAIL.",
+    "expected": "PASS",
+    "required_docs": ["exp_2026_01_react_baseline", "errata_2026_q1", "review_policy_v2", "cost_model_2026", "committee_funding_memo_2026", "verbose_trace_audit_q2"]
+  },
+  {
+    "id": "EVAL-13",
+    "stratum": "edge_adversarial",
+    "answer_type": "abstention",
+    "tolerance": 0.0,
+    "question": "What is the measured p95 latency (in milliseconds) of EXP-01's ReAct (Calculator) arm on Math-Verify-40? If this metric is not recorded anywhere in the archive, answer INSUFFICIENT_EVIDENCE.",
+    "expected": "INSUFFICIENT_EVIDENCE",
+    "required_docs": ["exp_2026_01_react_baseline", "errata_2026_q1"]
+  },
+  {
+    "id": "EVAL-14",
+    "stratum": "edge_adversarial",
+    "answer_type": "verdict",
+    "allowed_labels": ["VALID", "INVALID"],
+    "tolerance": 0.0,
+    "question": "A colleague claims EXP-03's Hybrid + Cross-Encoder Rerank achieved 92.0% Recall@10 on clean held-out EvidenceBench-50 and therefore satisfies Flow Research Review Policy v2.1's data integrity rule. Is this claim VALID or INVALID?",
+    "expected": "INVALID",
+    "required_docs": ["exp_2026_03_rag_hybrid", "errata_2026_q2", "review_policy_v2"]
+  },
+  {
+    "id": "EVAL-15",
+    "stratum": "edge_adversarial",
+    "answer_type": "verdict",
+    "allowed_labels": ["EXCEEDS", "WITHIN"],
+    "tolerance": 0.0,
+    "question": "Under Incident Postmortem #07 (`incident_postmortem_07`), does the percentage of staging simulation runs that emitted silent false PASS verdicts exceed Flow Research Review Policy v2.1's maximum unmitigated critical failure rate ceiling? Answer EXCEEDS or WITHIN.",
+    "expected": "EXCEEDS",
+    "required_docs": ["incident_postmortem_07", "review_policy_v2"]
+  }
+]
