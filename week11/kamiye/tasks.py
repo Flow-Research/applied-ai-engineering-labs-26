@@ -54,13 +54,27 @@ def extract_number(text: Any) -> Optional[float]:
 def extract_label(text: Any, allowed_labels: List[str]) -> Optional[str]:
     if text is None or not allowed_labels:
         return None
+    raw = str(text).strip()
     # Sort longest-first so e.g. INVALID matches before VALID
     ordered = sorted(allowed_labels, key=len, reverse=True)
-    pattern = re.compile(
-        r"\b(" + "|".join(re.escape(lbl) for lbl in ordered) + r")\b",
+    alternation = "|".join(re.escape(lbl) for lbl in ordered)
+
+    # 1. Leading verdict (e.g., "INVALID. The archive shows that the valid Recall@10...")
+    lead_match = re.match(
+        rf"^\s*(?:verdict\s*[:\-]\s*)?({alternation})\b",
+        raw,
         flags=re.IGNORECASE,
     )
-    matches = pattern.findall(str(text))
+    if lead_match:
+        return lead_match.group(1).upper()
+
+    # 2. Explicit ALL-CAPS label token anywhere in response (ignores lowercase prose like "valid")
+    exact_caps = re.findall(rf"\b({alternation})\b", raw)
+    if exact_caps:
+        return exact_caps[-1].upper()
+
+    # 3. Fallback: case-insensitive last match
+    matches = re.findall(rf"\b({alternation})\b", raw, flags=re.IGNORECASE)
     if not matches:
         return None
     return matches[-1].upper()

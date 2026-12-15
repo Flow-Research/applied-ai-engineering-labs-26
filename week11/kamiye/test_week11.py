@@ -70,6 +70,12 @@ class TestWeek11BenchmarkAndTools(unittest.TestCase):
         self.assertFalse(score_prediction("180 ms", tasks["EVAL-13"])["correct"])
         self.assertFalse(score_prediction("NO FINAL ANSWER", tasks["EVAL-13"])["correct"])
         self.assertTrue(score_prediction("Claim is INVALID", tasks["EVAL-14"])["correct"])
+        self.assertTrue(
+            score_prediction(
+                "INVALID. The archive shows that the valid Recall@10 is 84.0%, not 92.0%.",
+                tasks["EVAL-14"],
+            )["correct"]
+        )
         self.assertFalse(score_prediction("VALID", tasks["EVAL-14"])["correct"])
         self.assertTrue(score_prediction("EXCEEDS", tasks["EVAL-15"])["correct"])
 
