@@ -1,0 +1,798 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-15T04:08:06.245621+00:00",
+    "model_id": "google/gemma-4-E4B-it",
+    "load_mode": "bf16",
+    "enable_thinking": false,
+    "hardware": {
+      "device": "cuda",
+      "gpu_name": "NVIDIA L4",
+      "vram_gb": 22.03,
+      "bf16_supported": true,
+      "recommended_mode": "bf16"
+    },
+    "arms": [
+      "direct",
+      "react",
+      "tot_planner"
+    ],
+    "max_steps": 8,
+    "branch_factor": 2,
+    "branch_mode": "adaptive",
+    "propose_temperature": 0.4,
+    "num_tasks": 2
+  },
+  "results": [
+    {
+      "id": "AUDIT-01",
+      "difficulty": "2-hop",
+      "answer_type": "number",
+      "question": "According to EXP-01 and any applicable errata, what is the corrected mean total token count per task for the ReAct (Calculator) arm? Return only the final number.",
+      "expected": "920",
+      "required_docs": [
+        "exp_2026_01_react_baseline",
+        "errata_2026_q1"
+      ],
+      "arms": {
+        "direct": {
+          "arm": "direct",
+          "answer": "12.5",
+          "steps": 1,
+          "tool_calls": 0,
+          "llm_calls": 1,
+          "parse_errors": 0,
+          "branches_evaluated": 0,
+          "backtracks": 0,
+          "input_tokens": 98,
+          "output_tokens": 16,
+          "total_tokens": 114,
+          "latency_s": 3.0692,
+          "trace": [
+            {
+              "step": 1,
+              "model_output": "{\"type\": \"final\", \"answer\": 12.5}",
+              "decision": {
+                "type": "final",
+                "answer": 12.5
+              },
+              "tokens": 114
+            }
+          ],
+          "correct": false,
+          "parsed_prediction": 12.5
+        },
+        "react": {
+          "arm": "react",
+          "answer": "920",
+          "evidence": [
+            "exp_2026_01_react_baseline",
+            "errata_2026_q1"
+          ],
+          "steps": 4,
+          "tool_calls": 3,
+          "llm_calls": 4,
+          "parse_errors": 0,
+          "branches_evaluated": 0,
+          "backtracks": 0,
+          "input_tokens": 5254,
+          "output_tokens": 358,
+          "total_tokens": 5612,
+          "latency_s": 37.8341,
+          "trace": [
+            {
+              "step": 1,
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"I need to find the document ID for 'EXP-01' and check for any associated errata. Then, I will search within those documents for the 'mean total token count per task' for the 'ReAct (Calculator) arm'.\", \"tool\": \"list_documents\", \"args\": {}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "I need to find the document ID for 'EXP-01' and check for any associated errata. Then, I will search within those documents for the 'mean total token count per task' for the 'ReAct (Calculator) arm'.",
+                "tool": "list_documents",
+                "args": {}
+              },
+              "input_tokens": 421,
+              "output_tokens": 77,
+              "latency_s": 7.8413,
+              "tool": "list_documents",
+              "args": {},
+              "observation": "Archive contains 12 documents:\n- benchmark_registry: Flow Research Benchmark Registry (2026) [sections: Overview, Registered Held-Out Benchmarks, Sample-Size Guidance]\n- cost_model_2026: Inference and Compute Cost Model (2026) [sections: Overview, Pricing Tiers, Standard Cost Formulas, Notes]\n- errata_2026_q1: Q1 2026 Errata and Data Audit Log [sections: Overview, Correction 1: EXP-01 Token Logger Omission, Correction 2: EXP-02 Scorer False Positives]\n- errata_2026_q2: Q2 2026 Errata and Retraction Notice [sections: Overview, Retraction 1: EXP-03 Run 3B Invalidated, Clean Rerun: Run 3C (Valid Replacement for Run 3B)]\n- exp_2026_01_react_baseline: Experiment Log EXP-01: Single-Tool ReAct Baseline [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- exp_2026_02_tot_agent: Experiment Log EXP-02: Tree-of-Thoughts Multi-Tool Agent [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- exp_2026_03_rag_hybrid: Experiment Log EXP-03: Dense vs Hybrid + Rerank Retrieval [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- exp_2026_04_memory_agent: Experiment Log EXP-04: Memory-Managed Agent on Long-Horizon Audits [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- incident_postmortem_07: Incident Postmortem #07: Tool Schema Drift and Silent NaN Propagation [sections: Overview, Summary, Root Cause, Remediation Actions]\n- peer_review_notes_exp02: Peer Review Notes: EXP-02 (Tree-of-Thoughts Multi-Tool Agent) [sections: Overview, Trace Audit Summary, Cost and Policy Concerns]\n- peer_review_notes_exp04: Peer Review Notes: EXP-04 (Memory-Managed Agent) [sections: Overview, Failure Audit of MemGPT Archival Arm (6 Failed Runs out of 25), Latency and Policy Observations]\n- review_policy_v2: Flow Research Applied AI Review Policy (v2.1) [sections: Overview, Purpose, Accuracy and Control Requirements, Cost and Efficiency Thresholds, Safety and Reliability Thresholds, Data Integrity and Errata Rule]"
+            },
+            {
+              "step": 2,
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"I have identified the relevant documents: 'exp_2026_01_react_baseline' (EXP-01) and 'errata_2026_q1' (which mentions Correction 1: EXP-01 Token Logger Omission). I need to read both to find the corrected mean total token count for the ReAct (Calculator) arm.\", \"tool\": \"read_document\", \"args\": {\"doc_id\": \"exp_2026_01_react_baseline\"}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "I have identified the relevant documents: 'exp_2026_01_react_baseline' (EXP-01) and 'errata_2026_q1' (which mentions Correction 1: EXP-01 Token Logger Omission). I need to read both to find the corrected mean total token count for the ReAct (Calculator) arm.",
+                "tool": "read_document",
+                "args": {
+                  "doc_id": "exp_2026_01_react_baseline"
+                }
+              },
+              "input_tokens": 1084,
+              "output_tokens": 123,
+              "latency_s": 13.0082,
+              "tool": "read_document",
+              "args": {
+                "doc_id": "exp_2026_01_react_baseline"
+              },
+              "observation": "# Experiment Log EXP-01: Single-Tool ReAct Baseline\n\nDocument ID: `exp_2026_01_react_baseline`\nDate: 2026-02-04\nBenchmark: `Math-Verify-40` (40 tasks, held-out)\nModel: `Qwen/Qwen2.5-3B-Instruct`\n\n## Experimental Setup\nWe compared direct LLM answering (no external tools) against a minimal single-tool ReAct loop equipped with an AST-based deterministic calculator (`max_steps=3`).\n\n## Reported Results\n| Arm | Correct / Total | Accuracy | Mean Input Tokens | Mean Output Tokens | Mean Total Tokens | Mean Tool Calls | Critical Failure Rate |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Direct Baseline | 24 / 40 | 60.0% | 210 | 110 | 320 | 0.00 | 0.0% (0/40) |\n| ReAct (Calculator) | 33 / 40 | 82.5% | 520 | 260 | 780 | 1.15 | 2.5% (1/40) |\n\n## Initial Notes\n- ReAct achieved a +22.5 percentage point accuracy gain over direct answering.\n- The single critical failure in the ReAct arm occurred when the model divided by an intermediate rounded figure rather than the exact expression.\n- Note: Check quarterly errata logs before citing token figures in final reports.\n"
+            },
+            {
+              "step": 3,
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"The initial report in EXP-01 shows a Mean Total Tokens of 780 for the ReAct (Calculator) arm. However, the 'Initial Notes' explicitly state to check quarterly errata logs. I must now read 'errata_2026_q1' to find the correction related to EXP-01 token logging.\", \"tool\": \"read_document\", \"args\": {\"doc_id\": \"errata_2026_q1\"}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "The initial report in EXP-01 shows a Mean Total Tokens of 780 for the ReAct (Calculator) arm. However, the 'Initial Notes' explicitly state to check quarterly errata logs. I must now read 'errata_2026_q1' to find the correction related to EXP-01 token logging.",
+                "tool": "read_document",
+                "args": {
+                  "doc_id": "errata_2026_q1"
+                }
+              },
+              "input_tokens": 1576,
+              "output_tokens": 113,
+              "latency_s": 12.0436,
+              "tool": "read_document",
+              "args": {
+                "doc_id": "errata_2026_q1"
+              },
+              "observation": "# Q1 2026 Errata and Data Audit Log\n\nDocument ID: `errata_2026_q1`\nDate: 2026-03-30\nAuditor: Evaluation & Verification Working Group\n\n## Correction 1: EXP-01 Token Logger Omission\n- **Affected Document:** `exp_2026_01_react_baseline`\n- **Issue:** The telemetry script omitted the 140-token system prompt from `Mean Input Tokens` on every task for both arms.\n- **Corrected Figures:**\n  - Direct Baseline: Mean Input Tokens = `350` (was 210), Mean Output Tokens = `110`, Mean Total Tokens = `460` (was 320).\n  - ReAct (Calculator): Mean Input Tokens = `660` (was 520), Mean Output Tokens = `260`, Mean Total Tokens = `920` (was 780).\n- **Impact:** Accuracy is unchanged. The corrected ReAct-to-Direct token multiplier is `920 / 460 = 2.0x`.\n\n## Correction 2: EXP-02 Scorer False Positives\n- **Affected Document:** `exp_2026_02_tot_agent`\n- **Issue:** A regex bug in the numeric normaliser matched intermediate numbers inside rationales on 3 tasks in the ToT Planner arm, producing **3 false positives**.\n- **Corrected Figures:**\n  - Flat ReAct Baseline: Unchanged at `18 / 30` (`60.0%`).\n  - ToT Planner (k=3): Corrected to **`21 / 30` (`70.0%`)** (was 24/30, 80.0%).\n- **Impact:** Corrected accuracy lift of ToT Planner over Flat ReAct is **+10.0 percentage points** (down from +20.0 pp). Token counts (`1100` baseline, `4180` ToT) are unaffected.\n"
+            },
+            {
+              "step": 4,
+              "model_output": "{\"type\": \"final\", \"answer\": \"920\", \"evidence\": [\"exp_2026_01_react_baseline\", \"errata_2026_q1\"]}",
+              "decision": {
+                "type": "final",
+                "answer": "920",
+                "evidence": [
+                  "exp_2026_01_react_baseline",
+                  "errata_2026_q1"
+                ]
+              },
+              "input_tokens": 2173,
+              "output_tokens": 45,
+              "latency_s": 4.941
+            }
+          ],
+          "correct": true,
+          "parsed_prediction": 920.0
+        },
+        "tot_planner": {
+          "arm": "tot_planner",
+          "answer": "920",
+          "evidence": [
+            "exp_2026_01_react_baseline",
+            "errata_2026_q1"
+          ],
+          "plan": {
+            "subquestions": [
+              "Identify the document ID for 'EXP-01' using list_documents().",
+              "Search the archive for 'EXP-01' and any related errata to find the mean total token count for the ReAct (Calculator) arm.",
+              "If a specific value is found, verify it against any applicable errata found in the search results. If a calculation is required, use the calculator tool to determine the corrected mean total token count."
+            ],
+            "required_checks": [
+              "list_documents()",
+              "search_archive(query='EXP-01 ReAct Calculator token count errata')",
+              "read_document(doc_id=<EXP-01_ID>, section=<relevant_section>)",
+              "calculator(expression=<if_needed>)"
+            ]
+          },
+          "steps": 7,
+          "tool_calls": 6,
+          "llm_calls": 14,
+          "parse_errors": 0,
+          "branches_evaluated": 4,
+          "backtracks": 2,
+          "input_tokens": 27327,
+          "output_tokens": 1580,
+          "total_tokens": 28907,
+          "latency_s": 166.7035,
+          "trace": [
+            {
+              "phase": "plan",
+              "model_output": "{\n  \"subquestions\": [\n    \"Identify the document ID for 'EXP-01' using list_documents().\",\n    \"Search the archive for 'EXP-01' and any related errata to find the mean total token count for the ReAct (Calculator) arm.\",\n    \"If a specific value is found, verify it against any applicable errata found in the search results. If a calculation is required, use the calculator tool to determine the corrected mean total token count.\"\n  ],\n  \"required_checks\": [\n    \"list_documents()\",\n    \"search_archive(query='EXP-01 ReAct Calculator token count errata')\",\n    \"read_document(doc_id=<EXP-01_ID>, section=<relevant_section>)\",\n    \"calculator(expression=<if_needed>)\"\n  ]\n}",
+              "plan": {
+                "subquestions": [
+                  "Identify the document ID for 'EXP-01' using list_documents().",
+                  "Search the archive for 'EXP-01' and any related errata to find the mean total token count for the ReAct (Calculator) arm.",
+                  "If a specific value is found, verify it against any applicable errata found in the search results. If a calculation is required, use the calculator tool to determine the corrected mean total token count."
+                ],
+                "required_checks": [
+                  "list_documents()",
+                  "search_archive(query='EXP-01 ReAct Calculator token count errata')",
+                  "read_document(doc_id=<EXP-01_ID>, section=<relevant_section>)",
+                  "calculator(expression=<if_needed>)"
+                ]
+              },
+              "tokens": 538
+            },
+            {
+              "step": 1,
+              "branched": true,
+              "num_candidates": 2,
+              "chosen_candidate_index": 0,
+              "evaluation": {
+                "raw_eval": "```json\n{\n  \"best_index\": 0,\n  \"scores\": [\n    {\n      \"index\": 0,\n      \"verdict\": \"sure\",\n      \"score\": 3,\n      \"reason\": \"Directly executes the first required check in the verification plan: list_documents().\"\n    },\n    {\n      \"index\": 1,\n      \"verdict\": \"maybe\",\n      \"score\": 2,\n      \"reason\": \"Skips the explicit first step (list_documents) and jumps to search_archive, which is less direct than following the plan sequentially.\"\n    }\n  ]\n}\n```",
+                "parsed_eval": {
+                  "best_index": 0,
+                  "scores": [
+                    {
+                      "index": 0,
+                      "verdict": "sure",
+                      "score": 3,
+                      "reason": "Directly executes the first required check in the verification plan: list_documents()."
+                    },
+                    {
+                      "index": 1,
+                      "verdict": "maybe",
+                      "score": 2,
+                      "reason": "Skips the explicit first step (list_documents) and jumps to search_archive, which is less direct than following the plan sequentially."
+                    }
+                  ]
+                },
+                "score_map": {
+                  "0": 3,
+                  "1": 2
+                },
+                "ranked_indices": [
+                  0,
+                  1
+                ]
+              },
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"The first step is to list all documents to identify the ID for 'EXP-01'.\", \"tool\": \"list_documents\", \"args\": {}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "The first step is to list all documents to identify the ID for 'EXP-01'.",
+                "tool": "list_documents",
+                "args": {}
+              },
+              "tool": "list_documents",
+              "args": {},
+              "observation": "Archive contains 12 documents:\n- benchmark_registry: Flow Research Benchmark Registry (2026) [sections: Overview, Registered Held-Out Benchmarks, Sample-Size Guidance]\n- cost_model_2026: Inference and Compute Cost Model (2026) [sections: Overview, Pricing Tiers, Standard Cost Formulas, Notes]\n- errata_2026_q1: Q1 2026 Errata and Data Audit Log [sections: Overview, Correction 1: EXP-01 Token Logger Omission, Correction 2: EXP-02 Scorer False Positives]\n- errata_2026_q2: Q2 2026 Errata and Retraction Notice [sections: Overview, Retraction 1: EXP-03 Run 3B Invalidated, Clean Rerun: Run 3C (Valid Replacement for Run 3B)]\n- exp_2026_01_react_baseline: Experiment Log EXP-01: Single-Tool ReAct Baseline [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- exp_2026_02_tot_agent: Experiment Log EXP-02: Tree-of-Thoughts Multi-Tool Agent [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- exp_2026_03_rag_hybrid: Experiment Log EXP-03: Dense vs Hybrid + Rerank Retrieval [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- exp_2026_04_memory_agent: Experiment Log EXP-04: Memory-Managed Agent on Long-Horizon Audits [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- incident_postmortem_07: Incident Postmortem #07: Tool Schema Drift and Silent NaN Propagation [sections: Overview, Summary, Root Cause, Remediation Actions]\n- peer_review_notes_exp02: Peer Review Notes: EXP-02 (Tree-of-Thoughts Multi-Tool Agent) [sections: Overview, Trace Audit Summary, Cost and Policy Concerns]\n- peer_review_notes_exp04: Peer Review Notes: EXP-04 (Memory-Managed Agent) [sections: Overview, Failure Audit of MemGPT Archival Arm (6 Failed Runs out of 25), Latency and Policy Observations]\n- review_policy_v2: Flow Research Applied AI Review Policy (v2.1) [sections: Overview, Purpose, Accuracy and Control Requirements, Cost and Efficiency Thresholds, Safety and Reliability Thresholds, Data Integrity and Errata Rule]"
+            },
+            {
+              "step": 2,
+              "branched": false,
+              "num_candidates": 1,
+              "chosen_candidate_index": 0,
+              "evaluation": null,
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"I have identified the relevant documents: 'exp_2026_01_react_baseline' (EXP-01) and 'errata_2026_q1' (which mentions EXP-01 token logger omission). I will now search the archive using the specified query to find the token count and any relevant errata details.\", \"tool\": \"search_archive\", \"args\": {\"query\": \"EXP-01 ReAct Calculator token count errata\"}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "I have identified the relevant documents: 'exp_2026_01_react_baseline' (EXP-01) and 'errata_2026_q1' (which mentions EXP-01 token logger omission). I will now search the archive using the specified query to find the token count and any relevant errata details.",
+                "tool": "search_archive",
+                "args": {
+                  "query": "EXP-01 ReAct Calculator token count errata"
+                }
+              },
+              "tool": "search_archive",
+              "args": {
+                "query": "EXP-01 ReAct Calculator token count errata"
+              },
+              "observation": "Top matches for 'EXP-01 ReAct Calculator token count errata':\n1. exp_2026_01_react_baseline (Experiment Log EXP-01: Single-Tool ReAct Baseline) [score=24.97]\n   Snippet: # Experiment Log EXP-01: Single-Tool ReAct Baseline | Document ID: `exp_2026_01_react_baseline`\n2. errata_2026_q1 (Q1 2026 Errata and Data Audit Log) [score=16.81]\n   Snippet: ## Correction 1: EXP-01 Token Logger Omission | - **Affected Document:** `exp_2026_01_react_baseline`\n3. review_policy_v2 (Flow Research Applied AI Review Policy (v2.1)) [score=8.18]\n   Snippet: - When an errata entry corrects a metric (such as accuracy or token count), all policy checks must use the **corrected figures** or the designated clean rerun.\n4. exp_2026_02_tot_agent (Experiment Log EXP-02: Tree-of-Thoughts Multi-Tool Agent) [score=7.65]\n   Snippet: We extended the single-tool ReAct loop into a four-tool agent (`list_documents`, `search_archive`, `read_document`, `calculator`) and compared: | 1. **Flat ReAct Baseline:** Greedy step-by-step action selection (`max_steps=8`).\n5. errata_2026_q2 (Q2 2026 Errata and Retraction Notice) [score=6.85]\n   Snippet: # Q2 2026 Errata and Retraction Notice | Document ID: `errata_2026_q2`"
+            },
+            {
+              "step": 3,
+              "branched": false,
+              "num_candidates": 1,
+              "chosen_candidate_index": 0,
+              "evaluation": null,
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"The search results point to `exp_2026_01_react_baseline` for the original data and `errata_2026_q1` for the correction regarding EXP-01. I need to read both documents to find the initial reported mean token count and the corrected value/method from the errata. I will start with the baseline document.\", \"tool\": \"read_document\", \"args\": {\"doc_id\": \"exp_2026_01_react_baseline\"}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "The search results point to `exp_2026_01_react_baseline` for the original data and `errata_2026_q1` for the correction regarding EXP-01. I need to read both documents to find the initial reported mean token count and the corrected value/method from the errata. I will start with the baseline document.",
+                "tool": "read_document",
+                "args": {
+                  "doc_id": "exp_2026_01_react_baseline"
+                }
+              },
+              "tool": "read_document",
+              "args": {
+                "doc_id": "exp_2026_01_react_baseline"
+              },
+              "observation": "# Experiment Log EXP-01: Single-Tool ReAct Baseline\n\nDocument ID: `exp_2026_01_react_baseline`\nDate: 2026-02-04\nBenchmark: `Math-Verify-40` (40 tasks, held-out)\nModel: `Qwen/Qwen2.5-3B-Instruct`\n\n## Experimental Setup\nWe compared direct LLM answering (no external tools) against a minimal single-tool ReAct loop equipped with an AST-based deterministic calculator (`max_steps=3`).\n\n## Reported Results\n| Arm | Correct / Total | Accuracy | Mean Input Tokens | Mean Output Tokens | Mean Total Tokens | Mean Tool Calls | Critical Failure Rate |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Direct Baseline | 24 / 40 | 60.0% | 210 | 110 | 320 | 0.00 | 0.0% (0/40) |\n| ReAct (Calculator) | 33 / 40 | 82.5% | 520 | 260 | 780 | 1.15 | 2.5% (1/40) |\n\n## Initial Notes\n- ReAct achieved a +22.5 percentage point accuracy gain over direct answering.\n- The single critical failure in the ReAct arm occurred when the model divided by an intermediate rounded figure rather than the exact expression.\n- Note: Check quarterly errata logs before citing token figures in final reports.\n"
+            },
+            {
+              "step": 4,
+              "branched": false,
+              "num_candidates": 1,
+              "chosen_candidate_index": 0,
+              "evaluation": null,
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"The baseline document shows the 'Mean Total Tokens' for 'ReAct (Calculator)' is 780. However, the search results indicated an omission in the token logger in `errata_2026_q1`. I must now read `errata_2026_q1` to find the corrected value.\", \"tool\": \"read_document\", \"args\": {\"doc_id\": \"errata_2026_q1\"}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "The baseline document shows the 'Mean Total Tokens' for 'ReAct (Calculator)' is 780. However, the search results indicated an omission in the token logger in `errata_2026_q1`. I must now read `errata_2026_q1` to find the corrected value.",
+                "tool": "read_document",
+                "args": {
+                  "doc_id": "errata_2026_q1"
+                }
+              },
+              "tool": "read_document",
+              "args": {
+                "doc_id": "errata_2026_q1"
+              },
+              "observation": "# Q1 2026 Errata and Data Audit Log\n\nDocument ID: `errata_2026_q1`\nDate: 2026-03-30\nAuditor: Evaluation & Verification Working Group\n\n## Correction 1: EXP-01 Token Logger Omission\n- **Affected Document:** `exp_2026_01_react_baseline`\n- **Issue:** The telemetry script omitted the 140-token system prompt from `Mean Input Tokens` on every task for both arms.\n- **Corrected Figures:**\n  - Direct Baseline: Mean Input Tokens = `350` (was 210), Mean Output Tokens = `110`, Mean Total Tokens = `460` (was 320).\n  - ReAct (Calculator): Mean Input Tokens = `660` (was 520), Mean Output Tokens = `260`, Mean Total Tokens = `920` (was 780).\n- **Impact:** Accuracy is unchanged. The corrected ReAct-to-Direct token multiplier is `920 / 460 = 2.0x`.\n\n## Correction 2: EXP-02 Scorer False Positives\n- **Affected Document:** `exp_2026_02_tot_agent`\n- **Issue:** A regex bug in the numeric normaliser matched intermediate numbers inside rationales on 3 tasks in the ToT Planner arm, producing **3 false positives**.\n- **Corrected Figures:**\n  - Flat ReAct Baseline: Unchanged at `18 / 30` (`60.0%`).\n  - ToT Planner (k=3): Corrected to **`21 / 30` (`70.0%`)** (was 24/30, 80.0%).\n- **Impact:** Corrected accuracy lift of ToT Planner over Flat ReAct is **+10.0 percentage points** (down from +20.0 pp). Token counts (`1100` baseline, `4180` ToT) are unaffected.\n"
+            },
+            {
+              "step": 5,
+              "branched": true,
+              "num_candidates": 2,
+              "chosen_candidate_index": 1,
+              "evaluation": {
+                "raw_eval": "{\n  \"best_index\": 1,\n  \"scores\": [\n    {\n      \"index\": 0,\n      \"verdict\": \"impossible\",\n      \"score\": 1,\n      \"reason\": \"Jumps to a final answer without confirming the value (920) was actually found in the provided snippets/context.\"\n    },\n    {\n      \"index\": 1,\n      \"verdict\": \"sure\",\n      \"score\": 3,\n      \"reason\": \"This action assumes the necessary information (the corrected value) has been found in the preceding steps (which are not fully shown but implied by the candidate's thought process) and proceeds to the final step as per the verification plan.\"\n    }\n  ]\n}",
+                "parsed_eval": {
+                  "best_index": 1,
+                  "scores": [
+                    {
+                      "index": 0,
+                      "verdict": "impossible",
+                      "score": 1,
+                      "reason": "Jumps to a final answer without confirming the value (920) was actually found in the provided snippets/context."
+                    },
+                    {
+                      "index": 1,
+                      "verdict": "sure",
+                      "score": 3,
+                      "reason": "This action assumes the necessary information (the corrected value) has been found in the preceding steps (which are not fully shown but implied by the candidate's thought process) and proceeds to the final step as per the verification plan."
+                    }
+                  ]
+                },
+                "score_map": {
+                  "0": 1,
+                  "1": 3
+                },
+                "ranked_indices": [
+                  1,
+                  0
+                ]
+              },
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"I have found the corrected mean total token count for the ReAct (Calculator) arm, which is 920, directly stated in the errata document. The plan requires me to verify all needed facts. Since the value is explicitly stated and no further calculation or cross-verification against other documents (like cost models or other errata) is required to answer the specific question, I can proceed to the final answer.\", \"tool\": \"final\", \"args\": {\"answer\": \"920\", \"evidence\": [\"exp_2026_01_react_baseline\", \"errata_2026_q1\"]}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "I have found the corrected mean total token count for the ReAct (Calculator) arm, which is 920, directly stated in the errata document. The plan requires me to verify all needed facts. Since the value is explicitly stated and no further calculation or cross-verification against other documents (like cost models or other errata) is required to answer the specific question, I can proceed to the final answer.",
+                "tool": "final",
+                "args": {
+                  "answer": "920",
+                  "evidence": [
+                    "exp_2026_01_react_baseline",
+                    "errata_2026_q1"
+                  ]
+                }
+              },
+              "tool": "final",
+              "args": {
+                "answer": "920",
+                "evidence": [
+                  "exp_2026_01_react_baseline",
+                  "errata_2026_q1"
+                ]
+              },
+              "observation": "ERROR: unknown tool 'final'. Valid tools are: list_documents, search_archive, read_document, calculator.",
+              "dead_end": true
+            },
+            {
+              "step": 6,
+              "branched": false,
+              "num_candidates": 1,
+              "chosen_candidate_index": 0,
+              "evaluation": null,
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"The previous attempt to use a 'final' tool failed. I must now output the final answer in the required JSON format, as all verification steps are complete. The corrected mean total token count for the ReAct (Calculator) arm is 920, as stated in `errata_2026_q1` correcting `exp_2026_01_react_baseline`.\", \"tool\": \"final\", \"args\": {\"answer\": \"920\", \"evidence\": [\"exp_2026_01_react_baseline\", \"errata_2026_q1\"]}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "The previous attempt to use a 'final' tool failed. I must now output the final answer in the required JSON format, as all verification steps are complete. The corrected mean total token count for the ReAct (Calculator) arm is 920, as stated in `errata_2026_q1` correcting `exp_2026_01_react_baseline`.",
+                "tool": "final",
+                "args": {
+                  "answer": "920",
+                  "evidence": [
+                    "exp_2026_01_react_baseline",
+                    "errata_2026_q1"
+                  ]
+                }
+              },
+              "tool": "final",
+              "args": {
+                "answer": "920",
+                "evidence": [
+                  "exp_2026_01_react_baseline",
+                  "errata_2026_q1"
+                ]
+              },
+              "observation": "ERROR: unknown tool 'final'. Valid tools are: list_documents, search_archive, read_document, calculator.",
+              "dead_end": true
+            },
+            {
+              "step": 7,
+              "branched": false,
+              "num_candidates": 1,
+              "chosen_candidate_index": 0,
+              "evaluation": null,
+              "model_output": "{\"type\": \"final\", \"answer\": \"920\", \"evidence\": [\"exp_2026_01_react_baseline\", \"errata_2026_q1\"]}",
+              "decision": {
+                "type": "final",
+                "answer": "920",
+                "evidence": [
+                  "exp_2026_01_react_baseline",
+                  "errata_2026_q1"
+                ]
+              }
+            }
+          ],
+          "correct": true,
+          "parsed_prediction": 920.0
+        }
+      }
+    },
+    {
+      "id": "AUDIT-02",
+      "difficulty": "3-hop",
+      "answer_type": "number",
+      "question": "Using the corrected figures for EXP-02 after applying Q1 errata, what is the ToT Planner arm's accuracy lift over the Flat ReAct baseline in percentage points? Return only the number.",
+      "expected": "10.0",
+      "required_docs": [
+        "exp_2026_02_tot_agent",
+        "errata_2026_q1"
+      ],
+      "arms": {
+        "direct": {
+          "arm": "direct",
+          "answer": "4.2",
+          "steps": 1,
+          "tool_calls": 0,
+          "llm_calls": 1,
+          "parse_errors": 0,
+          "branches_evaluated": 0,
+          "backtracks": 0,
+          "input_tokens": 103,
+          "output_tokens": 15,
+          "total_tokens": 118,
+          "latency_s": 1.5105,
+          "trace": [
+            {
+              "step": 1,
+              "model_output": "{\"type\": \"final\", \"answer\": \"4.2\"}",
+              "decision": {
+                "type": "final",
+                "answer": "4.2"
+              },
+              "tokens": 118
+            }
+          ],
+          "correct": false,
+          "parsed_prediction": 4.2
+        },
+        "react": {
+          "arm": "react",
+          "answer": "10.0",
+          "evidence": [
+            "errata_2026_q1"
+          ],
+          "steps": 3,
+          "tool_calls": 2,
+          "llm_calls": 3,
+          "parse_errors": 0,
+          "branches_evaluated": 0,
+          "backtracks": 0,
+          "input_tokens": 3182,
+          "output_tokens": 215,
+          "total_tokens": 3397,
+          "latency_s": 22.3824,
+          "trace": [
+            {
+              "step": 1,
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"I need to find documents related to 'EXP-02', 'Q1 errata', 'ToT Planner', and 'Flat ReAct baseline' to find the accuracy lift percentage.\", \"tool\": \"list_documents\", \"args\": {}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "I need to find documents related to 'EXP-02', 'Q1 errata', 'ToT Planner', and 'Flat ReAct baseline' to find the accuracy lift percentage.",
+                "tool": "list_documents",
+                "args": {}
+              },
+              "input_tokens": 426,
+              "output_tokens": 64,
+              "latency_s": 6.4915,
+              "tool": "list_documents",
+              "args": {},
+              "observation": "Archive contains 12 documents:\n- benchmark_registry: Flow Research Benchmark Registry (2026) [sections: Overview, Registered Held-Out Benchmarks, Sample-Size Guidance]\n- cost_model_2026: Inference and Compute Cost Model (2026) [sections: Overview, Pricing Tiers, Standard Cost Formulas, Notes]\n- errata_2026_q1: Q1 2026 Errata and Data Audit Log [sections: Overview, Correction 1: EXP-01 Token Logger Omission, Correction 2: EXP-02 Scorer False Positives]\n- errata_2026_q2: Q2 2026 Errata and Retraction Notice [sections: Overview, Retraction 1: EXP-03 Run 3B Invalidated, Clean Rerun: Run 3C (Valid Replacement for Run 3B)]\n- exp_2026_01_react_baseline: Experiment Log EXP-01: Single-Tool ReAct Baseline [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- exp_2026_02_tot_agent: Experiment Log EXP-02: Tree-of-Thoughts Multi-Tool Agent [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- exp_2026_03_rag_hybrid: Experiment Log EXP-03: Dense vs Hybrid + Rerank Retrieval [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- exp_2026_04_memory_agent: Experiment Log EXP-04: Memory-Managed Agent on Long-Horizon Audits [sections: Overview, Experimental Setup, Reported Results, Initial Notes]\n- incident_postmortem_07: Incident Postmortem #07: Tool Schema Drift and Silent NaN Propagation [sections: Overview, Summary, Root Cause, Remediation Actions]\n- peer_review_notes_exp02: Peer Review Notes: EXP-02 (Tree-of-Thoughts Multi-Tool Agent) [sections: Overview, Trace Audit Summary, Cost and Policy Concerns]\n- peer_review_notes_exp04: Peer Review Notes: EXP-04 (Memory-Managed Agent) [sections: Overview, Failure Audit of MemGPT Archival Arm (6 Failed Runs out of 25), Latency and Policy Observations]\n- review_policy_v2: Flow Research Applied AI Review Policy (v2.1) [sections: Overview, Purpose, Accuracy and Control Requirements, Cost and Efficiency Thresholds, Safety and Reliability Thresholds, Data Integrity and Errata Rule]"
+            },
+            {
+              "step": 2,
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"I need to find the corrected figures for EXP-02 after applying Q1 errata. The document 'errata_2026_q1' mentions 'Correction 2: EXP-02 Scorer False Positives'. I will read this document first, and then look at 'exp_2026_02_tot_agent' for the results.\", \"tool\": \"read_document\", \"args\": {\"doc_id\": \"errata_2026_q1\"}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "I need to find the corrected figures for EXP-02 after applying Q1 errata. The document 'errata_2026_q1' mentions 'Correction 2: EXP-02 Scorer False Positives'. I will read this document first, and then look at 'exp_2026_02_tot_agent' for the results.",
+                "tool": "read_document",
+                "args": {
+                  "doc_id": "errata_2026_q1"
+                }
+              },
+              "input_tokens": 1076,
+              "output_tokens": 120,
+              "latency_s": 12.5039,
+              "tool": "read_document",
+              "args": {
+                "doc_id": "errata_2026_q1"
+              },
+              "observation": "# Q1 2026 Errata and Data Audit Log\n\nDocument ID: `errata_2026_q1`\nDate: 2026-03-30\nAuditor: Evaluation & Verification Working Group\n\n## Correction 1: EXP-01 Token Logger Omission\n- **Affected Document:** `exp_2026_01_react_baseline`\n- **Issue:** The telemetry script omitted the 140-token system prompt from `Mean Input Tokens` on every task for both arms.\n- **Corrected Figures:**\n  - Direct Baseline: Mean Input Tokens = `350` (was 210), Mean Output Tokens = `110`, Mean Total Tokens = `460` (was 320).\n  - ReAct (Calculator): Mean Input Tokens = `660` (was 520), Mean Output Tokens = `260`, Mean Total Tokens = `920` (was 780).\n- **Impact:** Accuracy is unchanged. The corrected ReAct-to-Direct token multiplier is `920 / 460 = 2.0x`.\n\n## Correction 2: EXP-02 Scorer False Positives\n- **Affected Document:** `exp_2026_02_tot_agent`\n- **Issue:** A regex bug in the numeric normaliser matched intermediate numbers inside rationales on 3 tasks in the ToT Planner arm, producing **3 false positives**.\n- **Corrected Figures:**\n  - Flat ReAct Baseline: Unchanged at `18 / 30` (`60.0%`).\n  - ToT Planner (k=3): Corrected to **`21 / 30` (`70.0%`)** (was 24/30, 80.0%).\n- **Impact:** Corrected accuracy lift of ToT Planner over Flat ReAct is **+10.0 percentage points** (down from +20.0 pp). Token counts (`1100` baseline, `4180` ToT) are unaffected.\n"
+            },
+            {
+              "step": 3,
+              "model_output": "{\"type\": \"final\", \"answer\": \"10.0\", \"evidence\": [\"errata_2026_q1\"]}",
+              "decision": {
+                "type": "final",
+                "answer": "10.0",
+                "evidence": [
+                  "errata_2026_q1"
+                ]
+              },
+              "input_tokens": 1680,
+              "output_tokens": 31,
+              "latency_s": 3.387
+            }
+          ],
+          "correct": true,
+          "parsed_prediction": 10.0
+        },
+        "tot_planner": {
+          "arm": "tot_planner",
+          "answer": "10.0",
+          "evidence": [
+            "errata_2026_q1"
+          ],
+          "plan": {
+            "subquestions": [
+              "Identify the document containing the figures for EXP-02 and the Q1 errata.",
+              "Retrieve the corrected figures for the ToT Planner arm and the Flat ReAct baseline from the document, ensuring the Q1 errata are applied.",
+              "Calculate the accuracy lift of the ToT Planner arm over the Flat ReAct baseline in percentage points using the corrected figures."
+            ],
+            "required_checks": [
+              "search_archive(query='EXP-02 Q1 errata figures')",
+              "read_document(doc_id=<ID_from_search>, section='EXP-02 Results')",
+              "calculator(expression='((ToT_Corrected - FlatReAct_Corrected) / FlatReAct_Corrected) * 100')"
+            ]
+          },
+          "steps": 5,
+          "tool_calls": 5,
+          "llm_calls": 11,
+          "parse_errors": 0,
+          "branches_evaluated": 4,
+          "backtracks": 2,
+          "input_tokens": 14150,
+          "output_tokens": 1237,
+          "total_tokens": 15387,
+          "latency_s": 128.7426,
+          "trace": [
+            {
+              "phase": "plan",
+              "model_output": "{\n  \"subquestions\": [\n    \"Identify the document containing the figures for EXP-02 and the Q1 errata.\",\n    \"Retrieve the corrected figures for the ToT Planner arm and the Flat ReAct baseline from the document, ensuring the Q1 errata are applied.\",\n    \"Calculate the accuracy lift of the ToT Planner arm over the Flat ReAct baseline in percentage points using the corrected figures.\"\n  ],\n  \"required_checks\": [\n    \"search_archive(query='EXP-02 Q1 errata figures')\",\n    \"read_document(doc_id=<ID_from_search>, section='EXP-02 Results')\",\n    \"calculator(expression='((ToT_Corrected - FlatReAct_Corrected) / FlatReAct_Corrected) * 100')\"\n  ]\n}",
+              "plan": {
+                "subquestions": [
+                  "Identify the document containing the figures for EXP-02 and the Q1 errata.",
+                  "Retrieve the corrected figures for the ToT Planner arm and the Flat ReAct baseline from the document, ensuring the Q1 errata are applied.",
+                  "Calculate the accuracy lift of the ToT Planner arm over the Flat ReAct baseline in percentage points using the corrected figures."
+                ],
+                "required_checks": [
+                  "search_archive(query='EXP-02 Q1 errata figures')",
+                  "read_document(doc_id=<ID_from_search>, section='EXP-02 Results')",
+                  "calculator(expression='((ToT_Corrected - FlatReAct_Corrected) / FlatReAct_Corrected) * 100')"
+                ]
+              },
+              "tokens": 540
+            },
+            {
+              "step": 1,
+              "branched": true,
+              "num_candidates": 2,
+              "chosen_candidate_index": 0,
+              "evaluation": {
+                "raw_eval": "```json\n{\n  \"best_index\": 0,\n  \"scores\": [\n    {\n      \"index\": 0,\n      \"verdict\": \"sure\",\n      \"score\": 3,\n      \"reason\": \"Directly addresses the first step of the verification plan: 'Identify the document containing the figures for EXP-02 and the Q1 errata' using the specified search query.\"\n    },\n    {\n      \"index\": 1,\n      \"verdict\": \"maybe\",\n      \"score\": 2,\n      \"reason\": \"This is a broad exploratory step. While it might eventually lead to the document, it is less direct than using the specific query required by the plan.\"\n    }\n  ]\n}\n```",
+                "parsed_eval": {
+                  "best_index": 0,
+                  "scores": [
+                    {
+                      "index": 0,
+                      "verdict": "sure",
+                      "score": 3,
+                      "reason": "Directly addresses the first step of the verification plan: 'Identify the document containing the figures for EXP-02 and the Q1 errata' using the specified search query."
+                    },
+                    {
+                      "index": 1,
+                      "verdict": "maybe",
+                      "score": 2,
+                      "reason": "This is a broad exploratory step. While it might eventually lead to the document, it is less direct than using the specific query required by the plan."
+                    }
+                  ]
+                },
+                "score_map": {
+                  "0": 3,
+                  "1": 2
+                },
+                "ranked_indices": [
+                  0,
+                  1
+                ]
+              },
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"I need to find the document containing 'EXP-02 Q1 errata figures' to proceed with the verification plan.\", \"tool\": \"search_archive\", \"args\": {\"query\": \"EXP-02 Q1 errata figures\"}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "I need to find the document containing 'EXP-02 Q1 errata figures' to proceed with the verification plan.",
+                "tool": "search_archive",
+                "args": {
+                  "query": "EXP-02 Q1 errata figures"
+                }
+              },
+              "tool": "search_archive",
+              "args": {
+                "query": "EXP-02 Q1 errata figures"
+              },
+              "observation": "Top matches for 'EXP-02 Q1 errata figures':\n1. errata_2026_q1 (Q1 2026 Errata and Data Audit Log) [score=20.85]\n   Snippet: # Q1 2026 Errata and Data Audit Log | Document ID: `errata_2026_q1`\n2. exp_2026_02_tot_agent (Experiment Log EXP-02: Tree-of-Thoughts Multi-Tool Agent) [score=6.62]\n   Snippet: # Experiment Log EXP-02: Tree-of-Thoughts Multi-Tool Agent | Document ID: `exp_2026_02_tot_agent`\n3. peer_review_notes_exp02 (Peer Review Notes: EXP-02 (Tree-of-Thoughts Multi-Tool Agent)) [score=6.62]\n   Snippet: # Peer Review Notes: EXP-02 (Tree-of-Thoughts Multi-Tool Agent) | Document ID: `peer_review_notes_exp02`\n4. review_policy_v2 (Flow Research Applied AI Review Policy (v2.1)) [score=5.58]\n   Snippet: - When an errata entry corrects a metric (such as accuracy or token count), all policy checks must use the **corrected figures** or the designated clean rerun.\n5. errata_2026_q2 (Q2 2026 Errata and Retraction Notice) [score=5.48]\n   Snippet: # Q2 2026 Errata and Retraction Notice | Document ID: `errata_2026_q2`"
+            },
+            {
+              "step": 2,
+              "branched": false,
+              "num_candidates": 1,
+              "chosen_candidate_index": 0,
+              "evaluation": null,
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"The search results suggest `errata_2026_q1` is the most relevant document for the Q1 errata. I will now read this document to find the corrected figures for EXP-02, specifically looking for the 'EXP-02 Results' section as per the plan.\", \"tool\": \"read_document\", \"args\": {\"doc_id\": \"errata_2026_q1\", \"section\": \"EXP-02 Results\"}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "The search results suggest `errata_2026_q1` is the most relevant document for the Q1 errata. I will now read this document to find the corrected figures for EXP-02, specifically looking for the 'EXP-02 Results' section as per the plan.",
+                "tool": "read_document",
+                "args": {
+                  "doc_id": "errata_2026_q1",
+                  "section": "EXP-02 Results"
+                }
+              },
+              "tool": "read_document",
+              "args": {
+                "doc_id": "errata_2026_q1",
+                "section": "EXP-02 Results"
+              },
+              "observation": "ERROR: section 'EXP-02 Results' not found in 'errata_2026_q1'. Valid sections: Overview, Correction 1: EXP-01 Token Logger Omission, Correction 2: EXP-02 Scorer False Positives.",
+              "dead_end": true
+            },
+            {
+              "step": 3,
+              "branched": true,
+              "num_candidates": 2,
+              "chosen_candidate_index": 0,
+              "evaluation": {
+                "raw_eval": "```json\n{\n  \"best_index\": 0,\n  \"scores\": [\n    {\n      \"index\": 0,\n      \"verdict\": \"sure\",\n      \"score\": 3,\n      \"reason\": \"Directly addresses the failure of Step 2 by targeting the most relevant document (`exp_2026_02_tot_agent`) and requesting the specific section needed for the plan (EXP-02 Results).\"\n    },\n    {\n      \"index\": 1,\n      \"verdict\": \"maybe\",\n      \"score\": 2,\n      \"reason\": \"This is a plausible exploratory step, but less direct than action [0]. Action [0] specifies the section ('EXP-02 Results'), which is what the plan requires, whereas action [1] just reads the whole document, which might be inefficient.\"\n    }\n  ]\n}\n```",
+                "parsed_eval": {
+                  "best_index": 0,
+                  "scores": [
+                    {
+                      "index": 0,
+                      "verdict": "sure",
+                      "score": 3,
+                      "reason": "Directly addresses the failure of Step 2 by targeting the most relevant document (`exp_2026_02_tot_agent`) and requesting the specific section needed for the plan (EXP-02 Results)."
+                    },
+                    {
+                      "index": 1,
+                      "verdict": "maybe",
+                      "score": 2,
+                      "reason": "This is a plausible exploratory step, but less direct than action [0]. Action [0] specifies the section ('EXP-02 Results'), which is what the plan requires, whereas action [1] just reads the whole document, which might be inefficient."
+                    }
+                  ]
+                },
+                "score_map": {
+                  "0": 3,
+                  "1": 2
+                },
+                "ranked_indices": [
+                  0,
+                  1
+                ]
+              },
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"The specific section 'EXP-02 Results' was not found in the errata document. Since the plan requires corrected figures for EXP-02, I should check the main experiment log document, `exp_2026_02_tot_agent`, which is highly relevant to EXP-02, and look for results or corrections there.\", \"tool\": \"read_document\", \"args\": {\"doc_id\": \"exp_2026_02_tot_agent\", \"section\": \"EXP-02 Results\"}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "The specific section 'EXP-02 Results' was not found in the errata document. Since the plan requires corrected figures for EXP-02, I should check the main experiment log document, `exp_2026_02_tot_agent`, which is highly relevant to EXP-02, and look for results or corrections there.",
+                "tool": "read_document",
+                "args": {
+                  "doc_id": "exp_2026_02_tot_agent",
+                  "section": "EXP-02 Results"
+                }
+              },
+              "tool": "read_document",
+              "args": {
+                "doc_id": "exp_2026_02_tot_agent",
+                "section": "EXP-02 Results"
+              },
+              "observation": "ERROR: section 'EXP-02 Results' not found in 'exp_2026_02_tot_agent'. Valid sections: Overview, Experimental Setup, Reported Results, Initial Notes.",
+              "dead_end": true,
+              "backtrack_fallback": {
+                "candidate_index": 1,
+                "tool": "read_document",
+                "args": {
+                  "doc_id": "exp_2026_02_tot_agent"
+                },
+                "observation": "# Experiment Log EXP-02: Tree-of-Thoughts Multi-Tool Agent\n\nDocument ID: `exp_2026_02_tot_agent`\nDate: 2026-02-26\nBenchmark: `Multi-Hop Audit-30` (30 tasks, held-out)\nModel: `google/gemma-4-E4B-it` (`enable_thinking=False`)\n\n## Experimental Setup\nWe extended the single-tool ReAct loop into a four-tool agent (`list_documents`, `search_archive`, `read_document`, `calculator`) and compared:\n1. **Flat ReAct Baseline:** Greedy step-by-step action selection (`max_steps=8`).\n2. **ToT Planner Arm:** Explicit task decomposition plus candidate thought branching (`branch_factor=3`) with step scoring and backtracking (`max_steps=8`).\n\n## Reported Results\n| Arm | Correct / Total | Accuracy | Mean Input Tokens | Mean Output Tokens | Mean Total Tokens | Mean Latency (s) | Critical Failure Rate |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Flat ReAct Baseline | 18 / 30 | 60.0% | 820 | 280 | 1100 | 4.2 | 3.33% (1/30) |\n| ToT Planner (k=3) | 24 / 30 | 80.0% | 3100 | 1080 | 4180 | 16.5 | 3.33% (1/30) |\n\n## Initial Notes\n- The ToT Planner arm improved multi-hop synthesis on cross-document queries, but token consumption increased sharply due to evaluating 3 candidate branches per decision step.\n- See `peer_review_notes_exp02` and `errata_2026_q1` for post-run audit findings.\n"
+              }
+            },
+            {
+              "step": 4,
+              "branched": false,
+              "num_candidates": 1,
+              "chosen_candidate_index": 0,
+              "evaluation": null,
+              "model_output": "{\"type\": \"tool_call\", \"thought\": \"The `exp_2026_02_tot_agent` document provides the initial results (Flat ReAct: 60.0%, ToT Planner: 80.0%). However, the question requires using the *corrected figures* after applying the Q1 errata. I must now check the `errata_2026_q1` document again, specifically looking for corrections related to EXP-02, as the previous section search failed.\", \"tool\": \"read_document\", \"args\": {\"doc_id\": \"errata_2026_q1\"}}",
+              "decision": {
+                "type": "tool_call",
+                "thought": "The `exp_2026_02_tot_agent` document provides the initial results (Flat ReAct: 60.0%, ToT Planner: 80.0%). However, the question requires using the *corrected figures* after applying the Q1 errata. I must now check the `errata_2026_q1` document again, specifically looking for corrections related to EXP-02, as the previous section search failed.",
+                "tool": "read_document",
+                "args": {
+                  "doc_id": "errata_2026_q1"
+                }
+              },
+              "tool": "read_document",
+              "args": {
+                "doc_id": "errata_2026_q1"
+              },
+              "observation": "# Q1 2026 Errata and Data Audit Log\n\nDocument ID: `errata_2026_q1`\nDate: 2026-03-30\nAuditor: Evaluation & Verification Working Group\n\n## Correction 1: EXP-01 Token Logger Omission\n- **Affected Document:** `exp_2026_01_react_baseline`\n- **Issue:** The telemetry script omitted the 140-token system prompt from `Mean Input Tokens` on every task for both arms.\n- **Corrected Figures:**\n  - Direct Baseline: Mean Input Tokens = `350` (was 210), Mean Output Tokens = `110`, Mean Total Tokens = `460` (was 320).\n  - ReAct (Calculator): Mean Input Tokens = `660` (was 520), Mean Output Tokens = `260`, Mean Total Tokens = `920` (was 780).\n- **Impact:** Accuracy is unchanged. The corrected ReAct-to-Direct token multiplier is `920 / 460 = 2.0x`.\n\n## Correction 2: EXP-02 Scorer False Positives\n- **Affected Document:** `exp_2026_02_tot_agent`\n- **Issue:** A regex bug in the numeric normaliser matched intermediate numbers inside rationales on 3 tasks in the ToT Planner arm, producing **3 false positives**.\n- **Corrected Figures:**\n  - Flat ReAct Baseline: Unchanged at `18 / 30` (`60.0%`).\n  - ToT Planner (k=3): Corrected to **`21 / 30` (`70.0%`)** (was 24/30, 80.0%).\n- **Impact:** Corrected accuracy lift of ToT Planner over Flat ReAct is **+10.0 percentage points** (down from +20.0 pp). Token counts (`1100` baseline, `4180` ToT) are unaffected.\n"
+            },
+            {
+              "step": 5,
+              "branched": false,
+              "num_candidates": 1,
+              "chosen_candidate_index": 0,
+              "evaluation": null,
+              "model_output": "{\"type\": \"final\", \"answer\": \"10.0\", \"evidence\": [\"errata_2026_q1\"]}",
+              "decision": {
+                "type": "final",
+                "answer": "10.0",
+                "evidence": [
+                  "errata_2026_q1"
+                ]
+              }
+            }
+          ],
+          "correct": true,
+          "parsed_prediction": 10.0
+        }
+      }
+    }
+  ],
+  "summary": {
+    "direct": {
+      "tasks": 2,
+      "correct": 0,
+      "accuracy": 0.0,
+      "avg_steps": 1.0,
+      "avg_tool_calls": 0.0,
+      "avg_llm_calls": 1.0,
+      "mean_total_tokens": 116.0,
+      "mean_latency_s": 2.29,
+      "total_parse_errors": 0,
+      "total_branches_evaluated": 0,
+      "total_backtracks": 0,
+      "token_multiplier_vs_ref": 0.03,
+      "ref_arm": "react"
+    },
+    "react": {
+      "tasks": 2,
+      "correct": 2,
+      "accuracy": 1.0,
+      "avg_steps": 3.5,
+      "avg_tool_calls": 2.5,
+      "avg_llm_calls": 3.5,
+      "mean_total_tokens": 4504.5,
+      "mean_latency_s": 30.11,
+      "total_parse_errors": 0,
+      "total_branches_evaluated": 0,
+      "total_backtracks": 0,
+      "token_multiplier_vs_ref": 1.0,
+      "ref_arm": "react"
+    },
+    "tot_planner": {
+      "tasks": 2,
+      "correct": 2,
+      "accuracy": 1.0,
+      "avg_steps": 6.0,
+      "avg_tool_calls": 5.5,
+      "avg_llm_calls": 12.5,
+      "mean_total_tokens": 22147.0,
+      "mean_latency_s": 147.72,
+      "total_parse_errors": 0,
+      "total_branches_evaluated": 8,
+      "total_backtracks": 4,
+      "token_multiplier_vs_ref": 4.92,
+      "ref_arm": "react"
+    }
+  }
+}
