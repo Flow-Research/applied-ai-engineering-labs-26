@@ -277,15 +277,20 @@ def react_agent(
 # ============================================================
 
 PLANNER_SYSTEM = """You are an Applied AI Research Audit Planner.
-Given an audit question and available tools, decompose the task into a concise,
-ordered verification plan before taking any actions.
+Given an audit question, decompose the task into a concise, ordered list of
+CONCEPTUAL verification goals before inspecting the archive.
 Think carefully about hidden dependencies: errata logs, retractions, peer review
 notes, policy thresholds, and cost models.
 
+Important rules:
+- Write plain-English goals, NOT hardcoded tool calls.
+- Do NOT invent exact document IDs, section headings, or arithmetic formulas before
+  reading the archive (for example, do not guess section names like "EXP-02 Results").
+
 Respond with EXACTLY ONE JSON object:
 {
-  "subquestions": ["<step 1>", "<step 2>", "<step 3>"],
-  "required_checks": ["<e.g. check errata>", "<e.g. compute formula with calculator>"]
+  "subquestions": ["<conceptual goal 1>", "<conceptual goal 2>", "<conceptual goal 3>"],
+  "required_checks": ["<e.g. check errata/retractions>", "<e.g. verify thresholds and compute exact value>"]
 }
 """
 
@@ -294,9 +299,9 @@ You are given an audit question, a verification plan, the observations collected
 and a numbered list of candidate next actions.
 
 Rate EACH candidate as:
-- "sure" (score 3): directly advances an uncompleted plan item using concrete evidence or exact calculation.
+- "sure" (score 3): directly advances an uncompleted plan item using concrete evidence, a valid tool, or a verified final answer once all required checks are done.
 - "maybe" (score 2): plausible exploratory step, though less direct.
-- "impossible" (score 1): invalid JSON, repeats an already-seen action/dead end, jumps to a final answer before checking errata/policy/calculations, or uses a wrong tool.
+- "impossible" (score 1): invalid JSON, unknown tool name, repeats an already-seen action/dead end, or jumps to a final answer before checking errata/retractions/peer-review/policy/calculations.
 
 Respond with EXACTLY ONE JSON object:
 {
@@ -334,6 +339,20 @@ def _score_label_to_int(entry: Dict[str, Any]) -> int:
         return 2
 
 
+def _is_valid_decision(decision: Optional[Dict[str, Any]], valid_tools: set[str]) -> bool:
+    """Deterministically validate decision type and tool name before scoring/execution."""
+    if not isinstance(decision, dict):
+        return False
+    dtype = decision.get("type")
+    if dtype == "final":
+        return bool(str(decision.get("answer", "")).strip())
+    if dtype == "tool_call":
+        tool_name = str(decision.get("tool", "")).strip()
+        args = decision.get("args", {})
+        return tool_name in valid_tools and isinstance(args, dict)
+    return False
+
+
 def tot_planner_agent(
     llm: BaseLLMClient,
     toolbox: ResearchArchiveToolbox,
@@ -348,8 +367,8 @@ def tot_planner_agent(
     Run Arm 3: Tree-of-Thoughts deliberate planning & search agent.
 
     Key mechanisms inspired by Yao et al. (2023):
-    1. Explicit task decomposition into subquestions + required checks.
-    2. Candidate action branching (`branch_factor` proposals) with deduplication.
+    1. Explicit task decomposition into conceptual subquestions + required checks.
+    2. Candidate action branching (`branch_factor` proposals) with schema validation & deduplication.
     3. State evaluation (`sure=3 / maybe=2 / impossible=1`) to select the best branch.
     4. Dead-end tracking and immediate fallback/backtracking to runner-up branches
        when a tool returns an error or empty match.
@@ -363,6 +382,9 @@ def tot_planner_agent(
         raise ValueError("branch_mode must be 'adaptive' or 'every_step'")
     if branch_factor < 1:
         raise ValueError("branch_factor must be >= 1")
+
+    valid_tools = set(toolbox.tool_names)
+    valid_tools_str = ", ".join(toolbox.tool_names)
 
     llm_calls = 0
     tool_calls = 0
@@ -383,16 +405,13 @@ def tot_planner_agent(
         return res
 
     # --------------------------------------------------------
-    # Phase A: Task Decomposition (Plan)
+    # Phase A: Task Decomposition (Conceptual Plan)
     # --------------------------------------------------------
     plan_messages = [
         {"role": "system", "content": PLANNER_SYSTEM},
-        {
-            "role": "user",
-            "content": f"Question: {question}\n\n{toolbox.tool_schema_prompt()}",
-        },
+        {"role": "user", "content": f"Question: {question}"},
     ]
-    plan_res = _call_llm(plan_messages, tokens=256, temp=0.0)
+    plan_res = _call_llm(plan_messages, tokens=220, temp=0.0)
     plan_obj = parse_json_object(plan_res.text)
     plan_text = _format_plan_block(plan_obj, plan_res.text)
 
@@ -401,8 +420,11 @@ def tot_planner_agent(
     # --------------------------------------------------------
     system_prompt = (
         build_react_system_prompt(toolbox)
-        + "\n\nFollow the verification plan carefully. Before emitting a final answer, "
-        + "double-check that all required errata, peer-review notes, and calculations have been completed."
+        + "\n\nExecution guidance:\n"
+        + "- Treat the verification plan as a checklist of goals, not a rigid script.\n"
+        + "- Once `list_documents` gives you exact document IDs, read the relevant documents directly instead of running redundant searches.\n"
+        + "- Omit `section` in `read_document` unless you saw that exact section heading in `list_documents`.\n"
+        + "- Never put `\"final\"` as a tool name; finalize ONLY with `{\"type\": \"final\", \"answer\": \"...\", \"evidence\": [...]}`."
     )
     messages: List[Dict[str, str]] = [
         {"role": "system", "content": system_prompt},
@@ -454,6 +476,7 @@ def tot_planner_agent(
                 "content": (
                     f"Question: {question}\n\n"
                     f"{plan_text}\n\n"
+                    f"Valid tools: {valid_tools_str}\n\n"
                     f"Observations so far:\n{obs_summary}\n"
                     f"{dead_end_note}\n\n"
                     f"Candidate next actions for step {step}:\n" + "\n".join(cand_lines)
@@ -465,9 +488,9 @@ def tot_planner_agent(
 
         score_map: Dict[int, int] = {}
         for idx, (_, dec) in enumerate(candidates):
-            if dec is None:
+            if not _is_valid_decision(dec, valid_tools):
                 score_map[idx] = 0
-            elif _action_signature(dec) in seen_tool_signatures:
+            elif dec.get("type") == "tool_call" and _action_signature(dec) in seen_tool_signatures:
                 score_map[idx] = 1
             else:
                 score_map[idx] = 2
@@ -480,9 +503,10 @@ def tot_planner_agent(
                     continue
                 if 0 <= c_idx < len(candidates):
                     parsed_score = _score_label_to_int(entry)
-                    # Penalize already-executed identical tool calls even if evaluator missed it
+                    # Deterministic guards: invalid/unknown tools always score 0;
+                    # already-executed identical tool calls cap at 1.
                     _, dec = candidates[c_idx]
-                    if dec is None:
+                    if not _is_valid_decision(dec, valid_tools):
                         parsed_score = 0
                     elif dec.get("type") == "tool_call" and _action_signature(dec) in seen_tool_signatures:
                         parsed_score = min(parsed_score, 1)
@@ -493,7 +517,7 @@ def tot_planner_agent(
             range(len(candidates)),
             key=lambda i: (
                 score_map.get(i, 0),
-                1 if i == best_hint else 0,
+                1 if i == best_hint and score_map.get(i, 0) > 0 else 0,
                 -i,
             ),
             reverse=True,
@@ -518,15 +542,18 @@ def tot_planner_agent(
         # Always generate primary greedy candidate first
         primary_res = _call_llm(messages, tokens=max_new_tokens, temp=0.0)
         primary_dec = parse_decision(primary_res.text)
+        primary_valid = _is_valid_decision(primary_dec, valid_tools)
 
-        # In adaptive mode, also branch if the agent wants to stop early with a "final" answer
-        # so the ToT evaluator verifies no required check was skipped.
-        if (
+        # In adaptive mode, also verify before accepting a candidate "final" answer
+        # so the agent catches any skipped errata, retraction, peer-review, or calculation check.
+        is_final_check = (
             branch_factor > 1
             and branch_mode == "adaptive"
+            and primary_valid
             and primary_dec is not None
             and primary_dec.get("type") == "final"
-        ):
+        )
+        if is_final_check:
             should_branch = True
 
         candidates: List[Tuple[str, Optional[Dict[str, Any]]]] = [(primary_res.text, primary_dec)]
@@ -535,15 +562,31 @@ def tot_planner_agent(
         if should_branch:
             for b_idx in range(1, branch_factor):
                 alt_messages = list(messages)
-                avoid_list = list(seen_sigs) + dead_ends
-                alt_hint = (
-                    "Propose an ALTERNATIVE valid next JSON action (different tool, query, or "
-                    "verification step than already proposed). "
-                    + (f"Avoid repeating: {avoid_list}" if avoid_list else "")
-                )
+                if is_final_check:
+                    alt_hint = (
+                        "Before finalizing, verify whether any required check from the plan "
+                        "(errata, retractions, peer-review notes, policy thresholds, cost model, "
+                        "or exact calculator verification) was missed.\n"
+                        f"- If something is still unverified, emit ONE tool_call using ONLY these valid tools: {valid_tools_str}.\n"
+                        "- If every check is already verified, repeat the exact `{\"type\": \"final\", ...}` JSON object.\n"
+                        "Never use \"final\" as a tool name."
+                    )
+                else:
+                    avoid_list = list(seen_sigs) + dead_ends
+                    alt_hint = (
+                        "Propose an ALTERNATIVE valid next JSON action (different tool, query, or "
+                        f"verification step). Valid tool names are ONLY: {valid_tools_str}. "
+                        "Use `{\"type\": \"final\", ...}` ONLY when ready to conclude (never `\"tool\": \"final\"`). "
+                        + (f"Avoid repeating: {avoid_list}" if avoid_list else "")
+                    )
                 alt_messages.append({"role": "user", "content": alt_hint})
                 alt_res = _call_llm(alt_messages, tokens=max_new_tokens, temp=propose_temperature)
                 alt_dec = parse_decision(alt_res.text)
+                alt_valid = _is_valid_decision(alt_dec, valid_tools)
+                # Drop invalid alternates when the primary candidate is already valid
+                # so we don't waste an evaluator call on malformed/unknown tool JSON.
+                if not alt_valid and primary_valid:
+                    continue
                 alt_sig = _action_signature(alt_dec) if alt_dec is not None else f"invalid::{b_idx}"
                 if alt_sig not in seen_sigs:
                     seen_sigs.add(alt_sig)

@@ -147,6 +147,54 @@ class TestAgentsEndToEnd(unittest.TestCase):
         self.assertEqual(t_out["backtracks"], 1)
         self.assertTrue(score_prediction(t_out["answer"], task)["correct"])
 
+    def test_tot_planner_rejects_fake_final_tool_and_deduplicates_final(self) -> None:
+        task = WEEK9_TASKS[0]  # AUDIT-01 -> 920
+        responses = [
+            # Phase A: Plan
+            '{"subquestions": ["Find EXP-01", "Check errata"], "required_checks": ["verify errata"]}',
+            # Step 1: primary proposes valid final; alternate hallucinates fake tool "final" -> dropped!
+            '{"type": "final", "answer": "920", "evidence": ["errata_2026_q1"]}',
+            '{"type": "tool_call", "tool": "final", "args": {"answer": "920"}}',
+            # No evaluator call should be consumed because the invalid alternate is discarded!
+        ]
+        tot_llm = MockLLMClient(responses=responses)
+        t_out = tot_planner_agent(
+            tot_llm,
+            self.toolbox,
+            task["question"],
+            max_steps=4,
+            branch_factor=2,
+            branch_mode="adaptive",
+        )
+        self.assertEqual(t_out["answer"], "920")
+        self.assertEqual(t_out["backtracks"], 0)
+        self.assertEqual(t_out["branches_evaluated"], 0)
+        self.assertEqual(t_out["llm_calls"], 3)  # plan + primary + discarded alt
+
+    def test_tot_evaluator_overrides_llm_score_for_invalid_primary_tool(self) -> None:
+        task = WEEK9_TASKS[0]
+        responses = [
+            # Phase A: Plan
+            '{"subquestions": ["Find EXP-01"], "required_checks": ["verify errata"]}',
+            # Step 1: primary hallucinates invalid tool "final"; alternate emits valid final
+            '{"type": "tool_call", "tool": "final", "args": {"answer": "920"}}',
+            '{"type": "final", "answer": "920", "evidence": ["errata_2026_q1"]}',
+            # Even if evaluator mistakenly scores index 0 as "sure", deterministic guard forces index 0 -> 0
+            '{"best_index": 0, "scores": [{"index": 0, "verdict": "sure", "score": 3}, {"index": 1, "verdict": "maybe", "score": 2}]}',
+        ]
+        tot_llm = MockLLMClient(responses=responses)
+        t_out = tot_planner_agent(
+            tot_llm,
+            self.toolbox,
+            task["question"],
+            max_steps=4,
+            branch_factor=2,
+            branch_mode="adaptive",
+        )
+        self.assertEqual(t_out["answer"], "920")
+        self.assertEqual(t_out["backtracks"], 0)
+        self.assertEqual(t_out["trace"][1]["chosen_candidate_index"], 1)
+
     def test_run_experiment_checkpointing_and_summary(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             out_path = Path(tmpdir) / "results.json"
