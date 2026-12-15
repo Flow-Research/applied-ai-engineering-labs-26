@@ -41,11 +41,12 @@ ALLOWED_CMP_OPS = {
 
 def safe_calculate(expression: str) -> str:
     """
-    Safely evaluate restricted arithmetic and numeric comparison expressions via AST.
+    Safely evaluate restricted arithmetic, rounding, and numeric comparison expressions via AST.
 
     Supported:
     - Arithmetic: +, -, *, /, **, unary +/-, parentheses
-    - Numeric comparisons: <, <=, >, >=, ==, != (returns "True" or "False")
+    - Safe numeric helpers: round(x, ndigits), abs(x), min(...), max(...)
+    - Numeric comparisons & boolean combinators: <, <=, >, >=, ==, !=, and, or
     No Python eval() is used.
     """
     if not isinstance(expression, str):
@@ -53,11 +54,15 @@ def safe_calculate(expression: str) -> str:
     expression = expression.strip()
     if not expression:
         return "ERROR: expression cannot be empty."
-    if len(expression) > 200:
-        return "ERROR: expression is too long (max 200 chars)."
+    if len(expression) > 220:
+        return "ERROR: expression is too long (max 220 chars)."
+
+    # Normalize SQL/prose uppercase boolean connectors (`AND`, `OR`) to Python keywords
+    normalized = re.sub(r"\bAND\b", "and", expression)
+    normalized = re.sub(r"\bOR\b", "or", normalized)
 
     try:
-        tree = ast.parse(expression, mode="eval")
+        tree = ast.parse(normalized, mode="eval")
     except SyntaxError:
         return "ERROR: invalid arithmetic expression."
 
@@ -75,11 +80,25 @@ def safe_calculate(expression: str) -> str:
             if isinstance(node.op, ast.Pow) and abs(right) > 100:
                 raise OverflowError("exponent too large")
             return ALLOWED_BIN_OPS[type(node.op)](left, right)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
+            fname = node.func.id
+            args = [eval_num(a) for a in node.args]
+            if fname == "round" and 1 <= len(args) <= 2:
+                return round(args[0], int(args[1])) if len(args) == 2 else round(args[0])
+            if fname == "abs" and len(args) == 1:
+                return abs(args[0])
+            if fname == "min" and len(args) >= 2:
+                return min(args)
+            if fname == "max" and len(args) >= 2:
+                return max(args)
         raise ValueError("unsupported expression")
 
     def evaluate(node: ast.AST) -> Any:
         if isinstance(node, ast.Expression):
             return evaluate(node.body)
+        if isinstance(node, ast.BoolOp) and isinstance(node.op, (ast.And, ast.Or)):
+            vals = [bool(evaluate(v)) for v in node.values]
+            return all(vals) if isinstance(node.op, ast.And) else any(vals)
         if isinstance(node, ast.Compare):
             left = eval_num(node.left)
             for op, comp in zip(node.ops, node.comparators):

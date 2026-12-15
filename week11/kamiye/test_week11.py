@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from week11.kamiye.agents import baseline_sliding_agent, memgpt_v2_agent
+from week11.kamiye.agents import baseline_sliding_agent, memgpt_v2_agent, parse_decision
 from week11.kamiye.eval_harness import (
     compute_run_cost_usd,
     run_eval_harness,
@@ -45,9 +45,23 @@ class TestWeek11BenchmarkAndTools(unittest.TestCase):
     def test_comparison_safe_calculator(self) -> None:
         self.assertEqual(safe_calculate("41.0 <= 45.0"), "True")
         self.assertEqual(safe_calculate("8.0 <= 7.0"), "False")
-        self.assertEqual(safe_calculate("0.0225 <= 0.0250"), "True")
+        self.assertEqual(safe_calculate("41.0 <= 45.0 AND 0.0 <= 0.0 AND 3.0 <= 3.0"), "True")
+        self.assertEqual(safe_calculate("round(0.018386, 4)"), "0.0184")
         self.assertEqual(safe_calculate("((2520 * 0.40 + 840 * 1.20) / 1000000) + 0.0008"), "0.002816")
         self.assertTrue(safe_calculate("1 / 0").startswith("ERROR:"))
+
+    def test_parse_decision_unwraps_nested_wrapper_keys(self) -> None:
+        wrapped_tool = '{"tool_call": {"type": "tool_call", "thought": "List docs.", "tool": "list_documents", "args": {}}}'
+        dec1 = parse_decision(wrapped_tool)
+        self.assertIsNotNone(dec1)
+        self.assertEqual(dec1["type"], "tool_call")
+        self.assertEqual(dec1["tool"], "list_documents")
+
+        wrapped_final = '{"final": {"answer": "920", "evidence": ["errata_2026_q1"]}}'
+        dec2 = parse_decision(wrapped_final)
+        self.assertIsNotNone(dec2)
+        self.assertEqual(dec2["type"], "final")
+        self.assertEqual(dec2["answer"], "920")
 
     def test_scorer_handles_verdicts_numbers_and_abstention(self) -> None:
         tasks = {t["id"]: t for t in load_eval_tasks()}

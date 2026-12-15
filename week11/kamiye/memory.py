@@ -116,8 +116,8 @@ class MemGPTv2MemoryManager:
         self,
         max_context_tokens: int = 2400,
         core_memory_max_chars: int = 1400,
-        pressure_ratio: float = 0.78,
-        alert_cooldown_steps: int = 3,
+        pressure_ratio: float = 0.70,
+        alert_cooldown_steps: int = 2,
         tokenizer: Any = None,
     ):
         self.max_context_tokens = max_context_tokens

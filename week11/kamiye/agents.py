@@ -47,35 +47,59 @@ def parse_json_object(text: str) -> Optional[Dict[str, Any]]:
 
 
 def parse_decision(text: str) -> Optional[Dict[str, Any]]:
+    """
+    Parse an agent decision JSON object, gracefully unwrapping nested wrapper
+    objects such as `{"tool_call": {"type": "tool_call", ...}}` or
+    `{"final": {"answer": "..."}}` occasionally emitted by small instruct models.
+    """
     obj = parse_json_object(text)
-    if obj is None or "type" not in obj:
+    if obj is None:
         return None
-    return obj
+    if "type" in obj:
+        return obj
+
+    # Unwrap accidental outer wrapper keys (`{"tool_call": {...}}`, `{"final": {...}}`)
+    for wrapper_key in ("tool_call", "final"):
+        inner = obj.get(wrapper_key)
+        if isinstance(inner, dict):
+            if "type" in inner:
+                return inner
+            unwrapped = dict(inner)
+            unwrapped["type"] = wrapper_key
+            return unwrapped
+
+    return None
 
 
 def _build_system_prompt(toolbox: ResearchArchiveToolbox, memgpt_mode: bool) -> str:
     mem_rules = ""
     if memgpt_mode:
         mem_rules = (
-            "\nMemory rules (strict context cap):\n"
-            "- Save ALL needed figures from a document in ONE batch `core_memory_update` call (never overwrite identical keys).\n"
-            "- Keep separate input/output token counts intact when rates differ (do not collapse into a single total).\n"
+            "\nMemory Management Rules (strict 2,400-token active context cap):\n"
+            "- After reading a verbose or key document, pin ALL needed numbers/thresholds together in ONE "
+            "`core_memory_update` call so they survive eviction. Example:\n"
+            '  {"type": "tool_call", "thought": "Pin extracted Q1/Q2 counts.", "tool": "core_memory_update", '
+            '"args": {"updates": {"q1_pass": "9", "q2_pass": "11"}}}\n'
+            "- Keep separate input/output token counts intact when rates differ (never collapse them into one total).\n"
             "- Use `archival_memory_search` to recall details from evicted turns instead of re-reading full documents.\n"
         )
 
     return (
         "You are an Applied AI Research Auditor verifying claims strictly from local archive documents.\n"
-        "Always check relevant errata, retractions, peer-review notes, cost models, and policy rules.\n"
+        "Always check relevant errata, retractions, peer-review notes, cost models, and ALL policy thresholds.\n"
         "If a requested metric is genuinely not recorded anywhere in the archive, do NOT guess—return `INSUFFICIENT_EVIDENCE`.\n\n"
         f"{toolbox.tool_schema_prompt()}"
         f"{mem_rules}\n"
-        "Respond with EXACTLY ONE JSON object per turn:\n"
-        '1. Tool call: {"type": "tool_call", "thought": "<1 short sentence, <25 words>", "tool": "<tool_name>", "args": {...}}\n'
-        '2. Final answer: {"type": "final", "answer": "<exact concise answer>", "evidence": ["<doc_id>", ...]}\n\n'
-        "Rules:\n"
-        "- Keep \"thought\" to ONE short sentence (<25 words, no bullet lists).\n"
+        "On each turn, respond with EXACTLY ONE top-level JSON object (no outer wrapper key) in one of these two formats:\n"
+        "1. To call a tool:\n"
+        '{"type": "tool_call", "thought": "<1 short sentence, under 25 words>", "tool": "<tool_name>", "args": {<args>}}\n'
+        "2. When ready to give your verified final answer:\n"
+        '{"type": "final", "answer": "<exact concise answer>", "evidence": ["<doc_id_1>", "<doc_id_2>"]}\n\n'
+        "Strict formatting rules:\n"
+        "- Keep \"thought\" to ONE short sentence (under 25 words, no bullet lists).\n"
         "- Omit `section` in `read_document` unless you saw the exact heading in `list_documents`.\n"
-        "- Never use \"final\" as a tool name; use `calculator` for arithmetic and comparisons."
+        "- NEVER set \"tool\": \"final\" — finalize ONLY with {\"type\": \"final\", \"answer\": \"...\", \"evidence\": [...]}.\n"
+        "- Use `calculator` for arithmetic, `round(x, n)`, and `<=`/`>=` comparisons."
     )
 
 
@@ -159,7 +183,7 @@ def _run_agent_loop(
                     "assistant": res.text[:260],
                     "observation": (
                         'Invalid JSON. Keep "thought" to 1 short sentence and return '
-                        'EXACTLY ONE JSON object with "type": "tool_call" or "type": "final".'
+                        'EXACTLY ONE top-level JSON object with "type": "tool_call" or "type": "final".'
                     ),
                 }
             )
@@ -189,7 +213,13 @@ def _run_agent_loop(
         if dtype == "tool_call":
             tool_name = str(decision.get("tool", "")).strip()
             tool_args = decision.get("args", {})
-            observation = toolbox.execute(tool_name, tool_args)
+            if tool_name == "final":
+                observation = (
+                    'ERROR: "final" is not a tool. To finish, return a top-level JSON object: '
+                    '{"type": "final", "answer": "<your answer>", "evidence": ["<doc_id>"]}'
+                )
+            else:
+                observation = toolbox.execute(tool_name, tool_args)
             tool_calls += 1
             if tool_name in ResearchArchiveToolbox.MEMORY_TOOLS:
                 memory_tool_calls += 1
